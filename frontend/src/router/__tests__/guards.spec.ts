@@ -74,6 +74,12 @@ function simulateGuard(
 
   // 不需要认证的路由
   if (!requiresAuth) {
+    if (toPath === '/home') {
+      if (!authState.isAuthenticated) {
+        return '/login'
+      }
+      return authState.isAdmin ? '/admin/dashboard' : '/dashboard'
+    }
     if (
       authState.isAuthenticated &&
       (toPath === '/login' || toPath === '/register')
@@ -184,9 +190,9 @@ describe('路由守卫逻辑', () => {
       expect(redirect).toBeNull()
     })
 
-    it('访问 /home 公开页面允许通过', () => {
+    it('访问 /home 重定向到 /login', () => {
       const redirect = simulateGuard('/home', { requiresAuth: false }, authState)
-      expect(redirect).toBeNull()
+      expect(redirect).toBe('/login')
     })
   })
 
@@ -208,6 +214,11 @@ describe('路由守卫逻辑', () => {
 
     it('访问 /register 重定向到 /dashboard', () => {
       const redirect = simulateGuard('/register', { requiresAuth: false }, authState)
+      expect(redirect).toBe('/dashboard')
+    })
+
+    it('访问 /home 重定向到 /dashboard', () => {
+      const redirect = simulateGuard('/home', { requiresAuth: false }, authState)
       expect(redirect).toBe('/dashboard')
     })
 
@@ -240,6 +251,11 @@ describe('路由守卫逻辑', () => {
 
     it('访问 /login 重定向到 /admin/dashboard', () => {
       const redirect = simulateGuard('/login', { requiresAuth: false }, authState)
+      expect(redirect).toBe('/admin/dashboard')
+    })
+
+    it('访问 /home 重定向到 /admin/dashboard', () => {
+      const redirect = simulateGuard('/home', { requiresAuth: false }, authState)
       expect(redirect).toBe('/admin/dashboard')
     })
 

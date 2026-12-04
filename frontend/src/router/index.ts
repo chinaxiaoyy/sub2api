@@ -189,7 +189,7 @@ const routes: RouteRecordRaw[] = [
   // ==================== User Routes ====================
   {
     path: '/',
-    redirect: '/home'
+    redirect: '/login'
   },
   {
     path: '/dashboard',
@@ -841,6 +841,15 @@ router.beforeEach(async (to, _from, next) => {
 
   // If route doesn't require auth, allow access
   if (!requiresAuth) {
+    // /home is an entry alias: unauthenticated → login, authenticated → dashboard
+    if (to.path === '/home') {
+      if (!authStore.isAuthenticated) {
+        next('/login')
+        return
+      }
+      next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
+      return
+    }
     // If already authenticated and trying to access login/register, redirect to appropriate dashboard
     if (authStore.isAuthenticated && (to.path === '/login' || to.path === '/register')) {
       // In backend mode, non-admin users should NOT be redirected away from login
@@ -870,7 +879,7 @@ router.beforeEach(async (to, _from, next) => {
             ? authStore.isAdmin
               ? '/admin/dashboard'
               : '/dashboard'
-            : '/home'
+            : '/login'
         )
         return
       }
